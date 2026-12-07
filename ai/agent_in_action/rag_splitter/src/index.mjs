@@ -9,6 +9,11 @@ import{
     // 递归
 RecursiveCharacterTextSplitter
 }from "@langchain/textsplitters";
+// import{MemoryVectorStore} from '@langchain/classic/vectorstores/memory'
+// import{
+//     ChatOpenAI,
+//     OpenAIEmbeddings
+// }
 //访问网址 并提取文档内容
 // cheerio 可以传递css 选择器 来提取文档内容 缩小范围
 // 爬取指定内容 + Document 标准
