@@ -8,3 +8,9 @@ export class LoginDto {
   @IsString()
   password: string;
 }
+
+/** 刷新令牌 */
+export class RefreshTokenDto {
+  @IsString()
+  refreshToken: string;
+}
