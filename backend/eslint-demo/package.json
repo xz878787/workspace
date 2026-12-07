@@ -1,0 +1,21 @@
+{
+  "name": "eslint-demo",
+  "version": "1.0.0",
+  "description": "eslint 是代码工程质量的重要保证，\r 强制团队写出一直风格的代码， 严格检查代码， 潜在检查代码",
+  "main": "index.js",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "test":"echo\"Error:no test specified\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.8.1",
+    "eslint-plugin-react": "7.37.5",
+    "globals": "17.11.0"
+  }
+}
