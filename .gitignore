@@ -1,2 +1,29 @@
 node_modules/
 .env
+.env.local
+.obsidian/
+.npm-cache/
+tmp_packages/
+volumes/
+
+
+
+# 缓存目录
+.pnpm-store/
+# vscode配置
+.vscode/
+# 面试草稿、临时demo按需忽略
+# interview/
+
+.DS_Store
+minio-data/
+/tmp/
+/Select-String
+/direct_edit.py
+/edit_resume.py
+/resume_*.py
+/resume_*.txt
+/resume_*.png
+/*简历*.pdf
+/*简历*.png
+/ai/agent/arr_tss/tts-stt-test/output*.mp3
