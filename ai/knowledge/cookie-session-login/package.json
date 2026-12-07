@@ -1,0 +1,13 @@
+{
+  "name": "cookie-session-login",
+  "version": "1.0.0",
+  "description": "- 双token JWT机制 - cookie/session   1. 用户填写登录表单   2. 账号验证， 服务区将用户信息写入session sessionid -> 用户信息    将sessionid 写入cookie,      - 前后端通信传输字符串二进制       jwt token 字符串编码 Bearer token (长)       cookie 长度限制         设置cookie       - cookie 字符串 ， sessionId=12331;key2=value2     - cookie在每次的请求中都会自动带上    3. 服务端根据cookie 中的sessionId 从session 中获取用户信息",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
