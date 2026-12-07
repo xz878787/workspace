@@ -108,3 +108,124 @@ class-validator 提供类型校验的装饰器
 
 - **客户端适配**：Cookie 受浏览器同源限制；JWT 放请求头，适配 APP、小程序、前后端分离跨域场景。
 - **状态**：Cookie-Session 是有状态，服务端要存会话；JWT 无状态，服务端不用维护会话，分布式部署更简单。
+
+## ORM  
+
+Entity（实体）是 ORM 中**映射数据库表的类，类的实例对应表中的一行记录**。
+- @nestjs/config 
+- @nestjs/typeorm 
+  useFactory 从环境变量中读取数据库配置
+  注册实体类 entities: [UserEntity]
+
+- auth 模块 鉴权模块
+  独立模块， 处理jwt 登录， 以后换、加任何的鉴权机制
+- user 模块 用户模块
+  - CRUD user.entity.ts  
+  - 注册
+
+## ORM 流程
+- Entity 实体类  数据库表在代码里的镜像， 
+  typeorm 提供了装饰器来定义实体的字段和约束 
+- DTO (数据传输对象)
+  出入接口的表单校验器， 指定前端能传什么、后端返回什么，挡掉脏数据。
+  class-validator + class-transformer  
+  ValidationPipe 全局配置 报错
+- Repository 仓储
+  跟数据库对话的“专属服务员”，封装增删改查， 不用手写SQL 。
+  - 在Module 里 TypeOrmModule.forFeature([UserEntity])
+  注册实体类, 生成 Repository 实例
+  - 在Service 里通过 @InjectRepository 注入 Repository 实例
+  - Service 调用 repository 方法(find, findOne, save, update, delete....)
+
+- nestjs 提供了丰富的错误处理机制
+  - 状态码
+  - 错误信息
+
+## 角色
+1. role entity 
+role-code 角色编码 和role-name 解耦
+role-name 可以改变 role-code 不能改变
+status 角色状态 1 正常 0 禁用
+
+## 模块划分的准则
+- 每个模块负责一个功能
+  entity 
+- 如果业务复杂， 我们可以划分多个模块
+  auth 鉴权，token 从user 模块剥离出来
+  permission 有路由守卫， 从user 模块剥离出来
+- 依赖注入 模块间的相互调用 
+
+## 基于角色的权限管理
+- user
+- role
+- permission
+- role_permission
+- user_permission
+基于角色做权限管理， 把权限和用户解耦，用户只绑定角色，角色绑定权限，方便批量管控权限
+- id & parent_id 树状结构 用于多级权限展示， sort 排序
+- 既可以基于角色分配权限， 也可以基于用户分配权限（慎用）
+
+## team 模块
+- team.entity.ts
+- team-member.entity.ts
+把公司的组织架构搭建起来了。 
+
+## JWT 
+- 简单流程
+登录验证用户名，密码成功->得到user 对象 -> 准备一个payload(userId, username, ...) -> 加盐，
+由JSONWebToken sign token -> 颁发给用户-> 前端存储在localStorage
+之后请求-> header Authorization -> Bearer + token -> 后端验证 verify token -> 提取对象
+- 不太安全 
+  令牌， 不是cookie(请求头 httpOnly|secure 自动带上) / session 
+  sesionId 去 session（图书馆） 存储里获取用户信息, 
+  分布式， session 不太适合？或者麻烦 要不找不到， 要不自动同步到其他节点
+  登录用户越多，内存中用于存储session 对象的空间越多，   
+  jwt 颁发的token 有优势， 可以在客户端存储， 服务端不用维护会话， 分布式部署更简单。
+  token -> verify -> 得到对象 不需要安排内存会话空间， 
+- 单 accessToken 不安全
+  假如被中间人攻击得到accessToken
+  1. 让它失效 
+  2. accessToken 有效期 设短一点 15分钟   频繁重新登录
+
+  单token 想让它失效只能等过期 ， 没办法主动注销。 一旦泄密， 黑客能一直用。
+  为了安全只能把有效期设很短， 用户就得频繁重新登录， 体验很差。
+
+  ### 双token 机制
+  双token 本质是把 "身份"和“续期” 拆开： AccessToken(身份，有效期短一些 15min) 和 RefreshToken(续期, 有效期长一些 7天)
+  这样既能秒级注销权限 ， 又不用每次请求都查库， 兼顾了安全和性能。
+
+  用户登录-> 服务器校验账号密码->签发accessToken(15min) + RefreshToken(7天)-> 前端localStorage 保存
+  AccessToken, RefreshToken-> 每次请求业务接口， header 带 AccessToken -> 服务器端验证 AccessToken
+  -> 有效-> 用户对象，执行业务
+  -> 过期 -> 401 -> 前端 拦截， 用 refreshToken 调刷新接口
+  -> 服务器端校验RefreshToken ， 重新签发 accessToken
+  -> refreshToken 过期， 来重新登录 
+
+  前端拿到新的Token, 重试原请求，用户无感知属性
+
+- accessToken 怎么失效了？ 
+- 访问需要登录的接口， accessToken verfiry ? 
+
+  ### 守卫
+  如果接口需要登录， 没有accessToken, 或者过期， 直接拒绝访问， 到不了控制器
+  用户 ->  AuthGuard (中间件)  authorization -> verify user     -> /pay
+
+## 权限守卫
+- 是否登录
+  - /auth/login ... 不需要鉴权
+  - /auth/me ... 需要鉴权
+  ### 步骤
+  1. auth module 配置全局守卫 JwtAuthGuard
+  2. passport 策略  jwt
+  3. canActivate 方法 true/false 是否放行
+  4. 新增策略文件 jwt.strategy.ts
+  怎么检查
+- 是否有权限
+  /user/:id  delete  需要检查permission
+- decorators 自定义装饰器
+  - public 免登录守卫， meta 标记 is_public 
+  - current-user 基于 createParamDecorator
+    context.switchToHttp().getRequest<{user: AuthUser}>();
+
+## permission 守卫 
+- 鉴权升级

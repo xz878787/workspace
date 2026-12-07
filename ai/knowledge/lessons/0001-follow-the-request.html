@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第一课：追踪一次登录后请求</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body>
+<main class="page">
+  <p class="eyebrow">Lesson 01 · Read the system</p>
+  <h1>追踪一次登录后请求</h1>
+  <p class="lede">学完后，给项目加一个受保护的读取接口时，你能沿着请求链找到每一层应该负责的工作。</p>
+  <div class="meta"><span class="pill">约 5 分钟</span><span class="pill">目标：独立添加功能</span><span class="pill">阅读 + 回忆练习</span></div>
+
+  <section>
+    <h2>从请求开始</h2>
+    <p>假设已登录的员工请求 <code>GET /auth/me</code>。浏览器把 Access Token 放进 <code>Authorization: Bearer …</code>，NestJS 按顺序完成认证、业务处理和数据读取。</p>
+    <div class="flow"><span>HTTP 请求</span><b>→</b><span>JWT 守卫</span><b>→</b><span>Controller</span><b>→</b><span>Service</span><b>→</b><span>Repository</span><b>→</b><span>PostgreSQL</span></div>
+    <p>在项目里，控制器的 <code>@CurrentUser()</code> 从守卫写入的请求上下文取出用户 ID，再交给服务组装资料。可沿着 <a href="../backend/src/auth/auth.controller.ts">AuthController</a> 的 <code>me</code> 方法，继续看 <a href="../backend/src/auth/auth.service.ts">AuthService</a> 与 <a href="../backend/src/user/user.service.ts">UserService</a>。</p>
+  </section>
+
+  <section>
+    <h2>每层回答一个不同问题</h2>
+    <div class="grid">
+      <article class="card"><h3>守卫</h3><p>这个请求能不能继续？JWT 守卫验证访问令牌，角色和权限守卫检查路由要求。失败时在控制器运行前拒绝。</p></article>
+      <article class="card"><h3>控制器</h3><p>HTTP 路由如何接收参数、调用哪个业务方法？例如 <code>AuthController.me</code> 把当前用户 ID 交给 AuthService。</p></article>
+      <article class="card"><h3>服务</h3><p>业务规则和跨数据源协作是什么？UserService 会查用户、角色、权限，再组装当前用户对象。</p></article>
+      <article class="card"><h3>Repository / Entity</h3><p>如何读写数据库，以及数据对应什么表？Repository 执行查询，Entity 描述表字段与类型。</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>看到需求，先找负责层</h2>
+    <p>给一个现有团队增加“列出当前用户可访问团队”的 API。查询逻辑在 <code>TeamService.listAccessibleTeamIds</code>，但 <code>TeamController</code> 现在还没有路由方法。一个完整实现需要控制器暴露端点、服务提供业务结果，再明确响应形状；若端点需要登录，现有全局 JWT 守卫会先拦截，若要求特定权限，再添加相应元数据。</p>
+    <div class="callout"><p>记忆线索：<strong>守卫决定能否进门，控制器接住 HTTP，服务执行规则，仓储读写数据。</strong></p></div>
+  </section>
+
+  <section>
+    <h2>轮到你判断</h2>
+    <div class="exercise">
+      <p><strong>需求</strong> 给 <code>DELETE /user/:id</code> 增加“只有拥有 <code>system:user</code> 权限的用户才能删除”的限制。这个项目把权限要求放在哪一层声明？</p>
+      <div class="answer" role="group" aria-label="选择代码层">
+        <button type="button" data-correct="true">路由控制器</button>
+        <button type="button" data-correct="false">业务服务层</button>
+        <button type="button" data-correct="false">数据实体层</button>
+      </div>
+      <p class="feedback" aria-live="polite"></p>
+      <p>想一想：规则写在哪里声明，与哪个组件实际执行检查，是同一回事吗？</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>框架文档与下一步</h2>
+    <p>先读 NestJS 的 <a href="https://docs.nestjs.com/guards">Guards 文档</a>，关注守卫如何在路由处理前运行。再对照本项目的 <a href="../backend/src/auth/jwt-auth.guard.ts">JwtAuthGuard</a> 和 <a href="../backend/src/auth/permission.guard.ts">PermissionGuard</a>。</p>
+    <p>项目全景见<a href="../reference/project-map.html">项目地图</a>，其他可信资料见<a href="../RESOURCES.md">资源清单</a>。有任何疑问都可以继续问我。</p>
+  </section>
+
+  <footer>结束练习后，试着不看上文复述一次请求链。掌握它之后，下一步就能把前端登录占位实现和后端 API 接起来。</footer>
+</main>
+<script>
+  const feedback = document.querySelector('.feedback');
+  document.querySelectorAll('.answer button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const correct = button.dataset.correct === 'true';
+      feedback.textContent = correct
+        ? '对。控制器用 @RequirePermission 声明要求，PermissionGuard 读取元数据并执行检查。'
+        : '再想想。检查由全局 PermissionGuard 执行，路由上的元数据负责声明需要什么权限。';
+      feedback.style.color = correct ? '#315f49' : '#9a512c';
+    });
+  });
+</script>
+</body>
+</html>

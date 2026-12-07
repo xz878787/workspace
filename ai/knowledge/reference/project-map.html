@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>企业知识库项目地图</title>
+  <link rel="stylesheet" href="../assets/base.css">
+</head>
+<body>
+<main class="page">
+  <p class="eyebrow">Knowledge Hub · Field Guide</p>
+  <h1>项目地图</h1>
+  <p class="lede">这是一个面向企业内部知识与权限管理的全栈项目原型。当前仓库同时包含 React 管理端、NestJS API 和用于本地依赖的多服务配置。</p>
+
+  <section>
+    <h2>当前技术栈</h2>
+    <div class="grid">
+      <article class="card"><h3>管理端</h3><p>React 19、TypeScript、Vite、React Router 7、Ant Design。入口从 <code>frontend/src/main.tsx</code> 到 <code>App.tsx</code>。</p></article>
+      <article class="card"><h3>API 服务</h3><p>NestJS 11、TypeScript、Passport JWT。入口 <code>backend/src/main.ts</code> 启动 <code>AppModule</code>。</p></article>
+      <article class="card"><h3>关系数据</h3><p>PostgreSQL 与 TypeORM。用户、角色、权限和团队等实体由 Repository 访问。</p></article>
+      <article class="card"><h3>本地依赖配置</h3><p><code>backend/docker-compose.yml</code> 配置 PostgreSQL、MongoDB、Redis、RabbitMQ、Elasticsearch、Neo4j、对象存储等服务。</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>一次受保护请求经过什么</h2>
+    <div class="flow"><span>React 页面</span><b>→</b><span>HTTP API</span><b>→</b><span>JwtAuthGuard</span><b>→</b><span>Roles / Permission Guard</span><b>→</b><span>Controller</span><b>→</b><span>Service</span><b>→</b><span>Repository / Entity</span></div>
+    <p>登录路由使用 <code>@Public()</code> 跳过 JWT 守卫。JWT 策略把用户身份装入请求的 <code>req.user</code>。角色与权限守卫读取路由元数据，并据此决定是否继续。</p>
+  </section>
+
+  <section>
+    <h2>领域模块</h2>
+    <div class="grid">
+      <article class="card"><h3>auth</h3><p>登录、刷新令牌、JWT 策略，以及全局认证、角色和权限守卫。</p></article>
+      <article class="card"><h3>user</h3><p>用户查询、密码校验、角色与权限装载、软删除。</p></article>
+      <article class="card"><h3>team</h3><p>根据成员关系与负责人关系，计算用户可访问的团队。</p></article>
+      <article class="card"><h3>DTO / ValidationPipe</h3><p>用 DTO 声明输入要求，应用级全局管道开启转换并过滤未声明字段。</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>数据库关系速记</h2>
+    <p>角色模型由用户、角色及用户角色关联组成。权限可以直接授予用户，也可以通过角色授予。团队成员关系另由团队和团队成员表表示。当前实体集中在 <code>backend/src/user/entities</code> 和 <code>backend/src/team/entities</code>。</p>
+    <p>大整数 ID 在实体里声明成字符串，并通过 <code>bigintTransformer</code> 转换，避免 JavaScript 数字精度范围带来的问题。</p>
+  </section>
+
+  <section>
+    <h2>当前状态辨认</h2>
+    <div class="callout"><p><strong>已经有后端骨架。</strong> NestJS 登录、双 JWT、权限装载和用户软删除均有代码。</p><p><strong>前后端仍未闭环。</strong> 前端 <code>authApi.login</code> 为空实现，<code>useAuth</code> 固定返回 <code>null</code>，因此登录后无法形成真实会话。</p><p><strong>知识库核心能力尚属规划。</strong> 根目录笔记提到文档、检索、问答、向量存储等方向，但当前可见的业务代码尚未覆盖这些功能。</p><p><strong>控制器也有未完成处。</strong> 团队控制器目前没有路由方法，Reviewer ID 接口则返回硬编码值。</p></div>
+  </section>
+
+  <footer>下一步学习 <a href="../lessons/0001-follow-the-request.html">第一课：追踪一次登录后请求</a>。可信框架资料见 <a href="../RESOURCES.md">资源清单</a>。</footer>
+</main>
+</body>
+</html>
