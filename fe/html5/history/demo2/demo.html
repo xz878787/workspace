@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+</head>
+
+<body>
+    <!-- 锚点链接 -->
+    <a name="top"></a>
+    <a href="#bottom">跳转到底部</a>
+    <div style="height:200vh;background-color:yellow;"></div>
+    <a href="#top">回到顶部</a>
+
+    <div style="height:200vh;background-color:red;"></div>
+    <a name="bottom"></a>
+    <script>
+        window.addEventListener('hashchange', function (event) {
+            console.log('hashchange事件触发了');
+            console.log(event.newURL);
+            console.log(event.oldURL);
+        })
+    </script>
+    div id="container"></div>
+    <script>
+        //挂载点 秩序动态修改它
+        //SPA 极大的提升了用户体验
+        class HashRouter {
+            constructor() {
+                // this 实例
+                this.routers = {}; //前后端分离的， 前端也要独立的路由
+                //传统的多页开发， 前端没有独立的路由  前端路由集合
+                window.addEventListener('hashchange',
+                    //this指向事件发生的对象 window
+                    // apply call 手动指定this 区别是参数
+                    //bind 返回一个新函数，
+                    this.load.bind(this));
+            }
+
+            load() {
+                console.log(this);// this-> window
+            }
+        }
+
+        let rounter = new HashRouter();
+
+        let container = document.getElementById('container');
+    </script>
+</body>
+
+</html>
