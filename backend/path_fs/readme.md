@@ -12,4 +12,4 @@
 - path.dirname 返回路径的目录名
 - path.basename 返回路径的文件名，并可选的去除给定的文件扩展名。
 - path.extname 返回路径的文件名扩展名
-- path.normalize 规范化
+- path.normalize 规范化 ！
